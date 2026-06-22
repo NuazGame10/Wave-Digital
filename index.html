@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wave Digital</title>
+    <style>
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #0d1b2a 0%, #060b11 100%);
+            height: 100vh;
+            color: #ffffff;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .screen-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Base Screen Styling */
+        .screen {
+            display: none; 
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .screen.active {
+            display: flex !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- LOGO COMPONENT --- */
+        .logo-wave {
+            width: 90px;
+            height: 45px;
+        }
+
+        .logo-wave.small {
+            width: 70px;
+            height: 35px;
+            margin-bottom: -5px;
+        }
+
+        .logo-wave svg {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: #00f2fe;
+            stroke-width: 6;
+            stroke-linecap: round;
+            filter: drop-shadow(0 0 15px rgba(0, 242, 254, 0.8));
+        }
+
+        #splash-screen .logo-wave svg {
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0 { filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.6)); }
+            100% { filter: drop-shadow(0 0 22px rgba(0, 242, 254, 1)); }
+        }
+
+        h1.brand-title {
+            font-size: 2.5rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #ffffff 0%, #a2b5cd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- SCREENS CONFIGURATION --- */
+        #language-screen { gap: 2rem; }
+        #login-id-screen, #login-pass-screen, #login-pin-screen, #transfer-screen, #settings-screen, #settings-sub-screen, #pin-auth-screen, #cards-screen, #card-details-screen, #news-screen, #activity-screen, #qr-display-window, #qr-camera-window { 
+            gap: 1.4rem; 
+            width: 100%;
+            max-width: 340px;
+        }
+
+        h2.title {
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        h2.title.login-header {
+            font-size: 1.8rem;
+            margin-top: 5px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .login-branding {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .lang-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 16px;
+            font-size: 1.1rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lang-btn:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .lang-btn.selected {
+            background: rgba(0, 242, 254, 0.1);
+            border-color: #00f2fe;
+            color: #00f2fe;
+            font-weight: 600;
+        }
+
+        .lang-btn.selected::after {
+            content: '✓';
+            font-size: 1.2rem;
+        }
+
+        /* UI Action Buttons */
+        .btn-action {
+            width: 100%;
+            max-width: 320px;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #060b11;
+            background: #00f2fe;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
+            transition: all 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .btn-action:hover { box-shadow: 0 0 30px rgba(0, 242, 254, 0.7); }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 16px;
+            background: transparent;
+            border: 2px solid #00f2fe;
+            color: #00f2fe;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #00f2fe;
+            color: #060b11;
+        }
+
+        .input-group {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            color: #a2b5cd;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-with-icon { padding-right: 50px !important; }
+
+        .eye-toggle-container {
+            position: absolute;
+            right: 16px;
+            bottom: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .eye-toggle-container svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: #a2b5cd;
+            stroke-width: 2;
+            transition: stroke 0.1s ease;
+        }
+
+        .eye-toggle-container.active svg {
+            stroke: #00f2fe;
+            filter: drop-shadow(0 0 5px rgba(0, 242, 254, 0.5));
+        }
+
+        .input-pin {
+            text-align: center;
+            letter-spacing: 6px;
+            font-size: 1.2rem !important;
+        }
+
+        .input-group input::placeholder { color: rgba(255, 255, 255, 0.3); }
+        .input-group input:focus { border-color: #00f2fe; }
+
+        .error-msg {
+            color: #ff4a5a;
+            font-size: 0.9rem;
+            display: none;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* --- FIXED CONTAINER SYSTEM --- */
+        #dashboard-screen {
+            max-width: 420px;
+            width: 100%;
+            height: 100vh;
+            padding: 0;
+            display: none;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dash-scrollable-content {
+            flex: 1;
+            width: 100%;
+            overflow-y: auto;
+            padding: 25px 20px 100px 20px;
+        }
+
+        .dash-scrollable-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        .dash-scrollable-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 242, 254, 0.2);
+            border-radius: 4px;
+        }
+
+        .dash-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .user-greeting h3 {
+            font-size: 0.8rem;
+            color: #00f2fe;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .user-greeting h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .dash-settings-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a2b5cd;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .dash-settings-btn:hover {
+            color: #00f2fe;
+            transform: rotate(45deg);
+        }
+
+        .dash-settings-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .tng-balance-banner {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.4) 0%, rgba(13, 27, 42, 0.6) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .tng-balance-banner .asset-label {
+            font-size: 0.85rem;
+            color: #a2b5cd;
+            margin-bottom: 4px;
+        }
+
+        .tng-balance-wrapper {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .tng-amount {
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        .tng-currency {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #a2b5cd;
+        }
+
+        .services-card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px 10px;
+            margin-bottom: 25px;
+        }
+
+        .service-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .service-icon-box {
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 242, 254, 0.05);
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .service-item:hover .service-icon-box {
+            background: rgba(0, 242, 254, 0.15);
+            border-color: #00f2fe;
+            transform: translateY(-2px);
+        }
+
+        .service-icon-box svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: #00f2fe;
+            stroke-width: 2;
+        }
+
+        .service-item span {
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .history-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .history-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #a2b5cd;
+        }
+
+        .empty-history-state {
+            width: 100%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px dashed rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            text-align: center;
+            color: #a2b5cd;
+            font-size: 0.85rem;
+        }
+
+        /* --- DASHBOARD NEWS SECTION --- */
+        .dash-news-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .dash-news-section h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #a2b5cd;
+        }
+
+        /* --- ABSOLUTELY PINNED NAVIGATION FOOTER BAR --- */
+        .tng-bottom-nav {
+            position: absolute; 
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background: #09111a;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 10px;
+            z-index: 10;
+        }
+
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: transparent;
+            border: none;
+            color: #a2b5cd;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-tab.active, .nav-tab:hover { color: #00f2fe; }
+
+        .nav-tab svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .nav-tab span {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .nav-tab-scan {
+            position: relative;
+            top: -18px;
+            width: 62px;
+            height: 62px;
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            border: 4px solid #060b11;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0, 242, 254, 0.4);
+            cursor: pointer;
+        }
+
+        /* --- APP SETTINGS STYLES --- */
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .settings-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 16px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .settings-item:hover {
+            background: rgba(0, 242, 254, 0.08);
+            border-color: #00f2fe;
+        }
+
+        .settings-item span {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .settings-item .arrow-icon {
+            color: #a2b5cd;
+            font-weight: bold;
+        }
+
+        .settings-desc-text {
+            font-size: 0.95rem;
+            color: #a2b5cd;
+            text-align: center;
+            line-height: 1.5;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            width: 100%;
+        }
+
+        /* --- DISPLAY ACCOUNT INFO PANEL --- */
+        .info-display-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 16px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .info-display-box h3 {
+            font-size: 1rem;
+            color: #00f2fe;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 6px;
+            margin-bottom: 4px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            align-items: center;
+        }
+
+        .info-label {
+            color: #a2b5cd;
+        }
+
+        .info-value {
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        /* --- INTERACTIVE SECURITY INPUT ELEMENTS --- */
+        .interactive-security-box {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .section-divider-title {
+            font-size: 1rem;
+            color: #00f2fe;
+            font-weight: 600;
+            width: 100%;
+            text-align: left;
+            margin-top: 10px;
+            padding-left: 4px;
+        }
+
+        .security-action-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 14px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .security-action-card h4 {
+            font-size: 0.95rem;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .security-action-card input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .security-action-card input:focus {
+            border-color: #00f2fe;
+        }
+
+        .security-save-btn {
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            color: #060b11;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .security-save-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* --- TRANSFER WINDOW EXTENSION FLOW --- */
+        .transfer-balance-badge {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #a2b5cd;
+            width: 100%;
+        }
+
+        .transfer-balance-badge strong {
+            color: #00f2fe;
+        }
+
+        .window-back-btn {
+            background: transparent;
+            border: none;
+            color: #a2b5cd;
+            cursor: pointer;
+            font-size: 0.9rem;
+            align-self: flex-start;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+
+        /* --- MANAGE CARD SCREEN VISUAL STYLES --- */
+        .credit-card-ui {
+            width: 100%;
+            max-width: 320px;
+            height: 190px;
+            background: linear-gradient(135deg, #1f4068 0%, #162447 50%, #0f1a1c 100%);
+            border: 1px solid rgba(0, 242, 254, 0.25);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 242, 254, 0.1);
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .credit-card-ui:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 242, 254, 0.2);
+        }
+
+        .credit-card-ui::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .card-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-chip {
+            width: 40px;
+            height: 30px;
+            background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .card-chip::after {
+            content: '';
+            position: absolute;
+            top: 5px; left: 10px; right: 10px; bottom: 5px;
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+
+        .visa-text-branding {
+            font-size: 1.4rem;
+            font-weight: 800;
+            font-style: italic;
+            color: #00f2fe;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+        }
+
+        .card-number-display {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #ffffff;
+            text-shadow: 1px 2px 4px rgba(0,0,0,0.8);
+            margin: 15px 0 5px 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .card-bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .card-meta-block {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .card-meta-label {
+            font-size: 0.65rem;
+            color: #a2b5cd;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-meta-value {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #ffffff;
+        }
+
+        .card-holder-name {
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+
+        /* --- INTERACTIVE TOGGLE SWITCH STYLING --- */
+        .switch-container {
+            display: inline-block;
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch-container input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 34px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #a2b5cd;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: rgba(0, 242, 254, 0.2);
+            border-color: #00f2fe;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+            background-color: #00f2fe;
+            box-shadow: 0 0 8px rgba(0, 242, 254, 0.8);
+        }
+
+        /* --- GLOBAL NEWS INTERFACE STYLES --- */
+        .news-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .news-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-decoration: none; 
+            color: inherit;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+
+        .news-card:hover {
+            background: rgba(0, 242, 254, 0.05);
+            border-color: rgba(0, 242, 254, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .news-tag {
+            font-size: 0.7rem;
+            color: #00f2fe;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .news-tag::after {
+            content: '🔗 View Article';
+            font-size: 0.65rem;
+            opacity: 0.7;
+        }
+
+        .news-headline {
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.3;
+            color: #ffffff;
+        }
+
+        .news-summary {
+            font-size: 0.8rem;
+            line-height: 1.3;
+            color: #a2b5cd;
+        }
+
+        /* --- ACTIVITY LOG DESIGN STYLES --- */
+        .activity-item-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .activity-desc {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .activity-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        .activity-date {
+            font-size: 0.75rem;
+            color: #a2b5cd;
+        }
+        .activity-val {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+        .activity-val.neg { color: #ff4a5a; }
+        .activity-val.pos { color: #00ff88; }
+        
+        /* 2SV Error Banner */
+        .secureword-2sv-error {
+            color: #ff4a5a;
+            font-size: 0.9rem;
+            text-align: center;
+            width: 100%;
+            display: none;
+            margin-top: -5px;
+        }
+
+        /* --- PURE BLACK CMD TERMINAL VIEWPORT --- */
+        #cmd-terminal-screen {
+            background: #000000 !important;
+            color: #00ff88;
+            font-family: 'Courier New', Courier, monospace !important;
+            display: none;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            padding: 20px;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+        }
+        #cmd-terminal-screen * {
+            font-family: 'Courier New', Courier, monospace !important;
+        }
+        .cmd-header-block {
+            width: 100%;
+            border-bottom: 1px solid #00ff88;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+        .cmd-header-block h2 {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        .cmd-terminal-history {
+            flex: 1;
+            width: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+        .cmd-line-input-wrapper {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+        }
+        .cmd-line-input-wrapper span {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        .cmd-terminal-field {
+            flex: 1;
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            color: #00ff88 !important;
+            font-size: 1rem !important;
+            padding: 4px 0 !important;
+        }
+        .cmd-btn-close {
+            background: transparent;
+            border: 1px solid #00ff88;
+            color: #00ff88;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+            align-self: flex-end;
+        }
+        .cmd-btn-close:hover {
+            background: rgba(0, 255, 136, 0.1);
+        }
+        .header-title-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .cmd-toggle-icon-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #a2b5cd;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .cmd-toggle-icon-btn:hover {
+            color: #00f2fe;
+            border-color: #00f2fe;
+            background: rgba(0, 242, 254, 0.1);
+        }
+
+        /* --- NEW QR STYLING OVERLAYS --- */
+        .qr-modal-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(6, 11, 17, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        .qr-action-sheet {
+            width: 100%;
+            max-width: 420px;
+            background: #0d1b2a;
+            border-top: 2px solid #00f2fe;
+            border-radius: 24px 24px 0 0;
+            padding: 30px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            animation: slideUp 0.3s ease-out;
+            box-shadow: 0 -10px 30px rgba(0, 242, 254, 0.2);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .qr-sheet-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .qr-visual-box {
+            width: 200px;
+            height: 200px;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+        }
+        .qr-mock-graphic {
+            width: 100%;
+            height: 100%;
+            border: 4px solid #000;
+            position: relative;
+            background-image: radial-gradient(#000 25%, transparent 25%), radial-gradient(#000 25%, transparent 25%);
+            background-size: 8px 8px;
+            background-position: 0 0, 4px 4px;
+        }
+        .qr-mock-graphic::before, .qr-mock-graphic::after {
+            content: ''; position: absolute; width: 35px; height: 35px; border: 6px solid #000; background: #fff;
+        }
+        .qr-mock-graphic::before { top: 2px; left: 2px; }
+        .qr-mock-graphic::after { bottom: 2px; left: 2px; }
+        
+        .camera-viewport-mock {
+            width: 100%;
+            height: 240px;
+            background: #112233;
+            border: 2px dashed #00f2fe;
+            border-radius: 16px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .camera-scan-line {
+            position: absolute;
+            width: 100%; height: 4px;
+            background: linear-gradient(180deg, transparent, #00f2fe);
+            top: 0; left: 0;
+            animation: scanMove 2s linear infinite;
+            box-shadow: 0 0 12px #00f2fe;
+        }
+        @keyframes scanMove {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen-container">
+
+        <div id="splash-screen" class="screen active">
+            <div class="logo-wave"><svg viewBox="0 0 100 40"><path d="M 10,20 Q 32.5,0 50,20 T 90,20" /></svg></div>
+            <h1 class="brand-title">Wave Digital</h1>
+        </div>
+
+        <div id="language-screen" class="screen">
+            <h2 class="title" id="lang-title">Select Language</h2>
+            <div class="lang-options">
+                <button class="lang-btn selected" onclick="selectLanguage(event, 'en')">English</button>
+                <button class="lang-btn" onclick="selectLanguage(event, 'ms')">Bahasa Melayu</button>
+                <button class="lang-btn" onclick="selectLanguage(event, 'ja')">ウェブ デジタル</button>
+            </div>
+            <button class="btn-action" id="proceed-text" onclick="goToIdScreen()">Proceed</button>
+        </div>
+
+        <div id="login-id-screen" class="screen">
+            <div class="login-branding">
+                <div class="logo-wave small"><svg viewBox="0 0 100 40"><path d="M 10,20 Q 32.5,0 50,20 T 90,20" /></svg></div>
+                <h2 class="title login-header" id="login-title-id">Welcome Back!</h2>
+            </div>
+            <div class="input-group">
+                <label id="label-user">Username</label>
+                <input type="text" id="input-user" placeholder="Id or email">
+            </div>
+            <div class="error-msg" id="error-id">Invalid credentials</div>
+            <button class="btn-secondary" id="btn-next-text" onclick="verifyId()">Next</button>
+        </div>
+
+        <div id="login-pass-screen" class="screen">
+            <div class="login-branding">
+                <div class="logo-wave small"><svg viewBox="0 0 100 40"><path d="M 10,20 Q 32.5,0 50,20 T 90,20" /></svg></div>
+                <h2 class="title login-header" id="login-title-pass">Welcome Back!</h2>
+            </div>
+            <div class="input-group">
+                <label id="label-pass">Secure Word</label>
+                <input type="password" id="input-pass" class="input-with-icon" placeholder="Your Password">
+                <div class="eye-toggle-container" id="eye-trigger">
+                    <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+            </div>
+            <div class="error-msg" id="error-pass">Incorrect Secure Word</div>
+            <button class="btn-secondary" id="btn-verify-text" onclick="verifySecureWord()">Verify</button>
+        </div>
+
+        <div id="login-pin-screen" class="screen">
+            <div class="login-branding">
+                <div class="logo-wave small"><svg viewBox="0 0 100 40"><path d="M 10,20 Q 32.5,0 50,20 T 90,20" /></svg></div>
+                <h2 class="title login-header" id="login-title-pin">2-Step Verification</h2>
+            </div>
+            <div class="input-group">
+                <label id="label-pin">Card PIN</label>
+                <input type="password" id="input-pin" class="input-pin" maxlength="6" inputmode="numeric" placeholder="••••••">
+            </div>
+            <div class="error-msg" id="error-pin">Incorrect Card PIN</div>
+            <button class="btn-secondary" id="btn-login-text" onclick="verifyPin()">Login</button>
+        </div>
+
+        <div id="dashboard-screen">
+            
+            <div class="dash-scrollable-content">
+                <div class="dash-header">
+                    <div class="user-greeting">
+                        <h3 id="dash-greeting-label">Welcome</h3>
+                        <h2 id="dash-username">Nuazrieansyah</h2>
+                    </div>
+                    <button class="dash-settings-btn" onclick="openSettingsWindow()">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </button>
+                </div>
+
+                <div class="tng-balance-banner">
+                    <div class="asset-label" id="dash-balance-label">Total asset</div>
+                    <div class="tng-balance-wrapper">
+                        <div class="tng-amount" id="dash-balance-val">0.00</div>
+                        <div class="tng-currency">MYR</div>
+                    </div>
+                </div>
+
+                <div class="services-card-grid">
+                    <div class="service-item" onclick="openTransferWindow()">
+                        <div class="service-icon-box">
+                            <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M4 4l5 5"/></svg>
+                        </div>
+                        <span id="srv-transfer">Transfer</span>
+                    </div>
+                    <div class="service-item" onclick="gateCardsWindowWith2SV()">
+                        <div class="service-icon-box">
+                            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        </div>
+                        <span id="srv-cards">Manage Card</span>
+                    </div>
+                    <div class="service-item" onclick="openNewsWindow()">
+                        <div class="service-icon-box">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </div>
+                        <span id="srv-news">News</span>
+                    </div>
+                </div>
+
+                <div class="history-section">
+                    <div class="history-header"><h4 id="tx-title-header">Recent Transactions</h4></div>
+                    <div id="tx-dynamic-history-hook"></div>
+                    <div class="empty-history-state" id="tx-empty-text">No transaction records found</div>
+                </div>
+
+                <div class="dash-news-section">
+                    <h4 id="dash-news-header-text">Global News Hub</h4>
+                    <div class="news-container">
+                        <a href="https://www.imd.org/centers/wcc/world-competitiveness-center/" target="_blank" class="news-card">
+                            <span class="news-tag">Global Economy</span>
+                            <h3 class="news-headline">Malaysia Surges to 15th Globally in 2026 World Competitiveness Index</h3>
+                            <p class="news-summary">Driven by aggressive upgrades across core trade indicators, domestic investments, and structural business infrastructure.</p>
+                        </a>
+                        <a href="https://www.thestar.com.my/news/nation" target="_blank" class="news-card">
+                            <span class="news-tag">Bilateral Diplomacy</span>
+                            <h3 class="news-headline">Multi-Billion Foreign State Visit Framework Opened in Putrajaya</h3>
+                            <p class="news-summary">Key international leaders arrive to strengthen semiconductor fabrication and sustainable energy architectures.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tng-bottom-nav">
+                <button class="nav-tab active" onclick="closeAllOverlays()">
+                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    <span id="nav-home">Home</span>
+                </button>
+                <button class="nav-tab" onclick="openTransferWindow()">
+                    <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M4 4l5 5"/></svg>
+                    <span id="nav-tf">Transfer</span>
+                </button>
+                <div class="nav-tab-scan" onclick="toggleQrChoiceWindow(true)"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10M12 7v10"/></svg></div>
+                <button class="nav-tab" onclick="openActivityWindow()"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg><span id="nav-act">Activity</span>
+                </button>
+                <button class="nav-tab" onclick="triggerLogout()">
+                    <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                    <span id="nav-out">Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="qr-action-modal" class="qr-modal-overlay" onclick="toggleQrChoiceWindow(false)">
+            <div class="qr-action-sheet" onclick="event.stopPropagation()">
+                <div class="qr-sheet-title">Wave Secure QR System</div>
+                <button class="lang-btn" onclick="launchQrShowFlow()">
+                    <div>
+                        <strong>Show QR Code</strong>
+                        <p style="font-size:0.8rem; color:#a2b5cd; margin-top:2px;">Displays your strict SecureID QR</p>
+                    </div>
+                </button>
+                <button class="lang-btn" onclick="launchQrCameraFlow()">
+                    <div>
+                        <strong>Open Camera Scan</strong>
+                        <p style="font-size:0.8rem; color:#a2b5cd; margin-top:2px;">Scan supported SecureID QR codes</p>
+                    </div>
+                </button>
+                <button class="btn-secondary" style="margin-top:5px;" onclick="toggleQrChoiceWindow(false)">Cancel</button>
+            </div>
+        </div>
+
+        <div id="qr-display-window" class="screen">
+            <button class="window-back-btn" onclick="closeAllOverlays()">← Back to Dashboard</button>
+            <h2 class="title" style="margin-bottom:2px;">My SecureID QR</h2>
+            <p style="font-size:0.85rem; color:#a2b5cd; text-align:center; margin-bottom:10px;">Only displays your registered cryptographic transfer profile token.</p>
+            
+            <div class="qr-visual-box">
+                <div class="qr-mock-graphic"></div>
+            </div>
+
+            <div class="info-display-box" style="margin-top:10px; width:100%;">
+                <div class="info-row">
+                    <span class="info-label">SecureID Key:</span>
+                    <span class="info-value" id="qr-profile-id-slug" style="color:#00f2fe; font-family:monospace;">Nuazrieansyah</span>
+                </div>
+            </div>
+            <p style="font-size:0.75rem; color:#888; text-align:center;">Let other Wave users scan this frame to receive verified transfers instantly.</p>
+        </div>
+
+        <div id="qr-camera-window" class="screen">
+            <button class="window-back-btn" onclick="closeAllOverlays()">← Cancel Scan</button>
+            <h2 class="title" style="margin-bottom:0px;">Scanner Radar View</h2>
+            <p style="font-size:0.85rem; color:#a2b5cd; text-align:center; margin-bottom:10px;">Align the transaction payload inside the box structure.</p>
+
+            <div class="camera-viewport-mock">
+                <div class="camera-scan-line"></div>
+                <div style="font-size:0.8rem; color:rgba(255,255,255,0.4); text-align:center; padding:20px;">[ Realtime rear device sensor layer stream preview active ]</div>
+            </div>
+
+            <div class="input-group" style="margin-top:5px;">
+                <label style="color:#00f2fe;">Mock Target Scan Detector Input</label>
+                <input type="text" id="dev-camera-mock-detector" placeholder="Type a SecureID to trigger simulation...">
+            </div>
+            <div class="error-msg" id="error-camera-scan-engine" style="margin-top:-5px;">Unsupported QR Code payload metadata parsed. Valid transfers require an isolated SecureID parameter.</div>
+
+            <button class="btn-action" onclick="simulateCameraPayloadDetection()">Simulate QR Capture</button>
+        </div>
+
+        <div id="activity-screen" class="screen" style="justify-content: flex-start; overflow-y: auto;">
+            <button class="window-back-btn" onclick="closeActivityWindow()">← Back to Dashboard</button>
+            <h2 class="title" id="activity-title-header" style="margin-bottom: 5px;">Transaction Logs</h2>
+            <p style="font-size:0.85rem; color:#a2b5cd; margin-bottom: 15px; text-align:center;">All recorded deposits, online shopping & wire transfers</p>
+            
+            <div class="news-container" id="activity-logs-stack"></div>
+        </div>
+
+        <div id="transfer-screen" class="screen">
+            <button class="window-back-btn" onclick="closeTransferWindow()">← Back to Dashboard</button>
+            <h2 class="title" id="transfer-window-title">Send Money</h2>
+
+            <div class="transfer-balance-badge">
+                Available Balance: <strong id="transfer-current-bal">0.00 MYR</strong>
+            </div>
+
+            <div class="input-group">
+                <label id="label-target-user">Recipient SecureID</label>
+                <input type="text" id="input-target-user" placeholder="Enter SecureID">
+            </div>
+
+            <div class="input-group">
+                <label id="label-target-amount">Amount (MYR)</label>
+                <input type="number" id="input-target-amount" step="0.01" min="0.01" placeholder="0.00">
+            </div>
+
+            <div class="error-msg" id="error-transfer-status">Insufficient Balance</div>
+
+            <button class="btn-action" id="btn-confirm-transfer" onclick="executeTransferFunds()">Confirm Transfer</button>
+        </div>
+
+        <div id="cards-screen" class="screen">
+            <button class="window-back-btn" onclick="closeCardsWindow()">← Back to Dashboard</button>
+            <h2 class="title" style="margin-bottom: 5px;">My Cards</h2>
+            <p style="font-size:0.85rem; color:#a2b5cd; margin-bottom: 10px; text-align:center;">Tap on the card below to manage configuration settings.</p>
+            
+            <div class="credit-card-ui" onclick="openCardDetailsWindow()">
+                <div class="card-top-row">
+                    <div class="card-chip"></div>
+                    <div class="visa-text-branding">VISA</div>
+                </div>
+                
+                <div class="card-number-display">4556 4745 6719 4102</div>
+                
+                <div class="card-bottom-row">
+                    <div class="card-meta-block">
+                        <div class="card-meta-label">Card Holder</div>
+                        <div class="card-holder-name">Nuazrieansyah</div>
+                    </div>
+                    <div class="card-meta-block" style="text-align: right;">
+                        <div class="card-meta-label">Expires</div>
+                        <div class="card-meta-value">09/2029</div>
+                    </div>
+                    <div class="card-meta-block" style="text-align: right;">
+                        <div class="card-meta-label">CVC</div>
+                        <div class="card-meta-value">398</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="card-details-screen" class="screen">
+            <button class="window-back-btn" onclick="backToCardsScreen()">← Back to Cards</button>
+            <h2 class="title" style="margin-bottom: 10px;">Card Information</h2>
+
+            <div class="info-display-box">
+                <h3>Visa Account Details</h3>
+                <div class="info-row">
+                    <span class="info-label">Card Brand:</span>
+                    <span class="info-value" style="color: #00f2fe; font-weight: bold;">Visa Credit</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Card Number:</span>
+                    <span class="info-value" style="font-family: monospace; letter-spacing: 0.5px;">4556 4745 6719 4102</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Card Holder:</span>
+                    <span class="info-value">Nuazrieansyah</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Expiration Date:</span>
+                    <span class="info-value">09/2029</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">CVC Security Code:</span>
+                    <span class="info-value">398</span>
+                </div>
+                <div class="info-row" style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+                    <span class="info-label" style="color: #fff; font-weight: 500;">Online Transactions</span>
+                    <label class="switch-container">
+                        <input type="checkbox" id="online-switch" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div id="news-screen" class="screen" style="justify-content: flex-start; overflow-y: auto;">
+            <button class="window-back-btn" onclick="closeNewsWindow()">← Back to Dashboard</button>
+            <h2 class="title" style="margin-bottom: 5px;">World News Hub</h2>
+            <p style="font-size:0.85rem; color:#a2b5cd; margin-bottom: 15px; text-align:center;">Connecting Malaysia to Global Developments</p>
+
+            <div class="news-container">
+                <a href="https://www.imd.org/centers/wcc/world-competitiveness-center/" target="_blank" class="news-card">
+                    <span class="news-tag">Global Economy</span>
+                    <h3 class="news-headline">Malaysia Surges to 15th Globally in 2026 World Competitiveness Index</h3>
+                    <p class="news-summary">Driven by aggressive upgrades across core trade indicators, domestic investments, and structural business infrastructure.</p>
+                </a>
+
+                <a href="https://www.thestar.com.my/news/nation" target="_blank" class="news-card">
+                    <span class="news-tag">Bilateral Diplomacy</span>
+                    <h3 class="news-headline">Bilateral Trade Talks Open in Putrajaya During Foreign State Visit</h3>
+                    <p class="news-summary">Key international leaders arrive in Kuala Lumpur to seal comprehensive multi-billion trade frameworks.</p>
+                </a>
+
+                <a href="https://asean.org/" target="_blank" class="news-card">
+                    <span class="news-tag">International Relations</span>
+                    <h3 class="news-headline">ASEAN Strategic Partnerships Solidified at Global Summits</h3>
+                    <p class="news-summary">Malaysia leads unified regional delegations focused on reinforcing cross-border electronic trade networks and tech ecosystems.</p>
+                </a>
+            </div>
+        </div>
+
+        <div id="settings-screen" class="screen">
+            <button class="window-back-btn" onclick="closeSettingsWindow()">← Back to Dashboard</button>
+            <div class="header-title-wrapper">
+                <h2 class="title" style="margin-bottom: 0;">App Settings</h2>
+                <button class="cmd-toggle-icon-btn" onclick="toggleCmdTerminalOverlay()" title="Open CMD Pure Black">/</button>
+            </div>
+            
+            <div class="settings-list">
+                <div class="settings-item" onclick="openSettingsSubTab('security')">
+                    <span>Account Security</span>
+                    <span class="arrow-icon">&gt;</span>
+                </div>
+                <div class="settings-item" onclick="openSettingsSubTab('themes')">
+                    <span>App Themes</span>
+                    <span class="arrow-icon">&gt;</span>
+                </div>
+                <div class="settings-item" onclick="openSettingsSubTab('help')">
+                    <span>Help & Support</span>
+                    <span class="arrow-icon">&gt;</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings-sub-screen" class="screen" style="justify-content: flex-start; overflow-y: auto; padding-top: 30px;">
+            <button class="window-back-btn" onclick="backToMainSettings()">← Back to Settings</button>
+            <h2 class="title" id="settings-sub-title" style="margin-bottom: 10px;">Sub Setting</h2>
+            
+            <div id="settings-sub-content" class="settings-desc-text" style="display: none;">
+                Content goes here...
+            </div>
+
+            <div id="security-current-info-box" class="info-display-box" style="display: none;">
+                <h3>Current Information</h3>
+                <div class="info-row">
+                    <span class="info-label">Current Email:</span>
+                    <span class="info-value" id="display-current-email">nuazgamespot31@gmail.com</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Current Number:</span>
+                    <span class="info-value" id="display-current-phone">+601133387992</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Password:</span>
+                    <span class="info-value" id="display-current-pass">••••••••••••</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">B.O.D:</span>
+                    <span class="info-value">23 Dec 2012</span>
+                </div>
+            </div>
+
+            <div id="interactive-security-options" class="interactive-security-box" style="display: none;">
+                <div class="section-divider-title">Change Information</div>
+
+                <div class="security-action-card">
+                    <h4>Change Login Password</h4>
+                    <input type="password" id="sec-new-password" placeholder="Enter new password">
+                    <button class="security-save-btn" onclick="requestSecurityChange('password')">Update Password</button>
+                </div>
+                <div class="security-action-card">
+                    <h4>Change Linked Email</h4>
+                    <input type="email" id="sec-new-email" placeholder="newuser@example.com">
+                    <button class="security-save-btn" onclick="requestSecurityChange('email')">Update Email</button>
+                </div>
+                <div class="security-action-card">
+                    <h4>Change Phone Number</h4>
+                    <input type="text" id="sec-new-phone" placeholder="+60XXXXXXXXX">
+                    <button class="security-save-btn" onclick="requestSecurityChange('phone')">Update Phone Number</button>
+                </div>
+                <div class="security-action-card">
+                    <h4>Reset Secure Word</h4>
+                    <input type="text" id="sec-new-word" placeholder="Enter new Secure Word">
+                    <button class="security-save-btn" onclick="requestSecurityChange('secureword')">Update Secure Word</button>
+                </div>
+                <div class="error-msg" id="error-security-tab-status" style="margin-top: 5px;"></div>
+            </div>
+        </div>
+
+        <div id="pin-auth-screen" class="screen">
+            <button class="window-back-btn" onclick="cancelPinVerification()">← Cancel Change</button>
+            <h2 class="title" style="color: #00f2fe;">Security Verification</h2>
+            <p style="text-align: center; color: #a2b5cd; font-size: 0.9rem; margin-bottom: 10px;">
+                Please enter your 6-Digit Card PIN to authorize this change.
+            </p>
+            
+            <div class="input-group">
+                <label>Confirm Card PIN</label>
+                <input type="password" id="input-auth-pin" class="input-pin" maxlength="6" inputmode="numeric" placeholder="••••••">
+            </div>
+            <div class="error-msg" id="error-auth-pin">Incorrect Card PIN</div>
+            
+            <button class="btn-action" onclick="confirmPinVerification()">Verify & Save Changes</button>
+        </div>
+
+        <div id="cmd-terminal-screen" class="screen">
+            <div class="cmd-header-block">
+                <h2>CMD Pure Black Terminal Core</h2>
+                <p style="font-size:0.75rem; color:#888;">Available: /addmoney [amount] | /clearmoney | /cleartransaction | /maketransactionhistory [name] [minus/plus] [amount]</p>
+            </div>
+            <div class="cmd-terminal-history" id="cmd-logs-output-display">
+                <div>System initialized. Ready for parameter scripts...</div>
+            </div>
+            <div class="cmd-line-input-wrapper">
+                <span>&gt;</span>
+                <input type="text" id="cmd-terminal-input-element" class="cmd-terminal-field" placeholder="Type script payload here..." autofocus>
+            </div>
+            <button class="cmd-btn-close" onclick="toggleCmdTerminalOverlay(false)">Exit Terminal</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Permanent persistent defaults initialization layer
+        if(!localStorage.getItem('wave_balance_persistent')) {
+            localStorage.setItem('wave_balance_persistent', '0.00');
+        }
+        if(!localStorage.getItem('wave_history_persistent')) {
+            const defaultLogs = [
+                { title: "Online Purchase - Steam Store", date: "21 Jun 2026 • 14:32", valStr: "-45.00 MYR", isNeg: true },
+                { title: "DuitNow Bank Transfer Inflow", date: "19 Jun 2026 • 09:11", valStr: "+150.00 MYR", isNeg: false },
+                { title: "Online Purchase - Grab Food", date: "18 Jun 2026 • 20:05", valStr: "-28.40 MYR", isNeg: true }
+            ];
+            localStorage.setItem('wave_history_persistent', JSON.stringify(defaultLogs));
+        }
+
+        const testAccount = {
+            id: "Nuazrieansyah",
+            secureWord: "Malaysia1957",
+            cardPin: "231212",
+            balance: localStorage.getItem('wave_balance_persistent'),
+            email: "nuazgamespot31@gmail.com",
+            phone: "+601133387992",
+            password: "Malaysia1957",
+            bod: "23 Dec 2012"
+        };
+
+        const translations = {
+            en: {
+                title: "Select Language", proceed: "Proceed", loginTitle: "Welcome Back!", verificationTitle: "2-Step Verification",
+                user: "SecureID", userPlace: "ID", pass: "Secure Word", passPlace: "Secure Word", pinLabel: "Card PIN", pinPlace: "••••••",
+                nextBtn: "Next", verifyBtn: "Verify", loginBtn: "Login", errId: "SecureID Not Exist", errPass: "Incorrect SecureWord", errPin: "Incorrect Card PIN",
+                dashHello: "Welcome", dashBal: "Total asset", srv1: "Transfer", srv2: "Manage Card", srv3: "News", dashNews: "Global News Hub",
+                txTitle: "Recent Transactions", txEmpty: "No transaction records found", nav1: "Home", nav2: "Transfer", nav3: "Activity", nav4: "Logout",
+                tfTitle: "Send Money", tfLabelUser: "Recipient SecureID", tfPlaceUser: "Enter SecureID", tfLabelAmt: "Amount (MYR)",
+                tfErrFunds: "Insufficient Balance", tfErrMissing: "Please fill in all fields correctly", tfSuccess: "Transfer Successful!", tfBack: "← Back to Dashboard"
+            },
+            ms: {
+                title: "Pilih Bahasa", proceed: "Teruskan", loginTitle: "Selamat Kembali!", verificationTitle: "Pengesahan 2-Langkah",
+                user: "SecureID", userPlace: "Masukan SecureID", pass: "SecureWord", passPlace: "Masukkan SecureWord", pinLabel: "PIN Kad", pinPlace: "••••••",
+                nextBtn: "Seterusnya", verifyBtn: "Sahkan", loginBtn: "Log Masuk", errId: "SecureID Tidak Sah", errPass: "SecureWord Anda Tidak Sah", errPin: "PIN Kad Tidak Sah",
+                dashHello: "Selamat Datang", dashBal: "Jumlah aset", srv1: "Pindahan", srv2: "Urus Kad", srv3: "Berita", dashNews: "Hab Berita Global",
+                txTitle: "Transaksi Terkini", txEmpty: "Tiada rekod transaksi dijumpai", nav1: "Utama", nav2: "Pindahan", nav3: "Aktiviti", nav4: "Keluar",
+                tfTitle: "Hantar Wang", tfLabelUser: "SecureID Penerima", tfPlaceUser: "Masukkan SecureID", tfLabelAmt: "Jumlah (MYR)",
+                tfErrFunds: "Baki Tidak Mencukupi", tfErrMissing: "Sila isi semua ruangan dengan betul", tfSuccess: "Pindahan Berjaya!", tfBack: "← Kembali ke Utama"
+            },
+            ja: {
+                title: "ゲンゴ センタク", proceed: "ススム", loginTitle: "ウェルカム!", verificationTitle: "2段階認証",
+                user: "ユーザーネーム", userPlace: "アイディー または メール", pass: "セキュア ワード", passPlace: "アナタ ノ パスワード", pinLabel: "カードピン番号", pinPlace: "••••••",
+                nextBtn: "ツギへ", verifyBtn: "認証する", loginBtn: "ログイン", errId: "アイディーが正しくありません", errPass: "セキュアワードが違います", errPin: "ピン番号が違います",
+                dashHello: "ようこそ", dashBal: "総資産額", srv1: "送金", srv2: "カード管理", srv3: "ニュース", dashNews: "グローバルニュース",
+                txTitle: "最近の取引明細", txEmpty: "取引履歴はありません", nav1: "ホーム", nav2: "送金", nav3: "利用履歴", nav4: "ログアウト",
+                tfTitle: "海外送金", tfLabelUser: "受取人のSecureID", tfPlaceUser: "SecureIDを入力", tfLabelAmt: "送金額 (MYR)",
+                tfErrFunds: "残高が不足しています", tfErrMissing: "正しく入力してください", tfSuccess: "送金が完了しました！", tfBack: "← ダッシュボードに戻る"
+            }
+        };
+
+        let currentLanguage = 'en';
+        let pendingChangeType = ''; 
+        let globalAppLockActive = false; // Tracks if user has logged past the PIN screen successfully
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('splash-screen').classList.remove('active');
+                document.getElementById('language-screen').classList.add('active');
+            }, 3000); 
+            
+            setupEyeTriggerLogic(); 
+            setupVisibilityPauseLock();
+            setupCmdTerminalEngine();
+        });
+
+        // LOCKING STRATEGY: Fires secure word request when leaving and re-entering tab windows
+        function setupVisibilityPauseLock() {
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden && globalAppLockActive) {
+                    // Force display sequence backwards to the SecureWord block screen
+                    document.getElementById('dashboard-screen').style.display = "none";
+                    document.getElementById('transfer-screen').classList.remove('active');
+                    document.getElementById('cards-screen').classList.remove('active');
+                    document.getElementById('card-details-screen').classList.remove('active');
+                    document.getElementById('news-screen').classList.remove('active');
+                    document.getElementById('settings-screen').classList.remove('active');
+                    document.getElementById('settings-sub-screen').classList.remove('active');
+                    document.getElementById('pin-auth-screen').classList.remove('active');
+                    document.getElementById('activity-screen').classList.remove('active');
+                    document.getElementById('qr-display-window').classList.remove('active');
+                    document.getElementById('qr-camera-window').classList.remove('active');
+                    toggleQrChoiceWindow(false);
+                    document.getElementById('cmd-terminal-screen').style.display = "none";
+
+                    document.getElementById('input-pass').value = "";
+                    document.getElementById('error-pass').style.display = "none";
+                    document.getElementById('login-pass-screen').classList.add('active');
+                }
+            });
+        }
+
+        /* --- SECURE QR MODULE OPERATIONS --- */
+        function toggleQrChoiceWindow(openState) {
+            const modal = document.getElementById('qr-action-modal');
+            modal.style.display = openState ? "flex" : "none";
+        }
+
+        function launchQrShowFlow() {
+            toggleQrChoiceWindow(false);
+            document.getElementById('dashboard-screen').style.display = "none";
+            document.getElementById('qr-profile-id-slug').innerText = testAccount.id;
+            document.getElementById('qr-display-window').classList.add('active');
+        }
+
+        function launchQrCameraFlow() {
+            toggleQrChoiceWindow(false);
+            document.getElementById('dev-camera-mock-detector').value = "";
+            document.getElementById('error-camera-scan-engine').style.display = "none";
+            document.getElementById('dashboard-screen').style.display = "none";
+            document.getElementById('qr-camera-window').classList.add('active');
+        }
+
+        function simulateCameraPayloadDetection() {
+            const detectedPayload = document.getElementById('dev-camera-mock-detector').value.trim();
+            const errSensor = document.getElementById('error-camera-scan-engine');
+
+            // Strictly supported if payload strictly matches a SecureID profile syntax sequence
+            // For safety and logic, we check if it matches our active user ID or standard string configurations
+            if (!detectedPayload || detectedPayload.includes('/') || detectedPayload.includes('.') || detectedPayload.includes(':')) {
+                errSensor.style.display = "block";
+            } else {
+                errSensor.style.display = "none";
+                document.getElementById('qr-camera-window').classList.remove('active');
+                
+                // Open transfer window and automatically fill the validation box field bounds
+                openTransferWindow();
+                document.getElementById('input-target-user').value = detectedPayload;
+            }
+        }
+
+        // 2SV VERIFICATION: Verification intercept logic protecting card layouts
+        function gateCardsWindowWith2SV() {
+            let attempt2sv = prompt("2-Step Verification required.\nPlease verify your Identity by entering your current Secure Word:");
+            if (attempt2sv === null) return; 
+
+            if (attempt2sv === testAccount.secureWord) {
+                openCardsWindow();
+            } else {
+                alert("Incorrect Secure Word! Access to card details has been restricted.");
+            }
+        }
+
+        function setupEyeTriggerLogic() {
+            const trigger = document.getElementById('eye-trigger');
+            const passInput = document.getElementById('input-pass');
+
+            function activateShow(e) {
+                if(e) e.preventDefault();
+                passInput.type = "text";
+                trigger.classList.add('active');
+            }
+
+            function deactivateHide(e) {
+                if(e) e.preventDefault();
+                passInput.type = "password";
+                trigger.classList.remove('active');
+            }
+
+            trigger.addEventListener('mousedown', activateShow);
+            trigger.addEventListener('mouseup', deactivateHide);
+            trigger.addEventListener('mouseleave', deactivateHide);
+            trigger.addEventListener('touchstart', activateShow);
+            trigger.addEventListener('touchend', deactivateHide);
+            trigger.addEventListener('touchcancel', deactivateHide);
+        }
+
+        function selectLanguage(e, lang) {
+            currentLanguage = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('selected'));
+            e.currentTarget.classList.add('selected');
+            document.getElementById('lang-title').innerText = translations[lang].title;
+            document.getElementById('proceed-text').innerText = translations[lang].proceed;
+        }
+
+        function goToIdScreen() {
+            document.getElementById('login-title-id').innerText = translations[currentLanguage].loginTitle;
+            document.getElementById('label-user').innerText = translations[currentLanguage].user;
+            document.getElementById('input-user').placeholder = translations[currentLanguage].userPlace;
+            document.getElementById('btn-next-text').innerText = translations[currentLanguage].nextBtn;
+            document.getElementById('language-screen').classList.remove('active');
+            document.getElementById('login-id-screen').classList.add('active');
+        }
+
+        function verifyId() {
+            if (document.getElementById('input-user').value.trim() === testAccount.id) {
+                document.getElementById('error-id').style.display = "none";
+                goToPassScreen();
+            } else {
+                document.getElementById('error-id').innerText = translations[currentLanguage].errId;
+                document.getElementById('error-id').style.display = "block";
+            }
+        }
+
+        function goToPassScreen() {
+            document.getElementById('login-title-pass').innerText = translations[currentLanguage].loginTitle;
+            document.getElementById('label-pass').innerText = translations[currentLanguage].pass;
+            document.getElementById('input-pass').placeholder = translations[currentLanguage].passPlace;
+            document.getElementById('btn-verify-text').innerText = translations[currentLanguage].verifyBtn;
+            document.getElementById('login-id-screen').classList.remove('active');
+            document.getElementById('login-pass-screen').classList.add('active');
+        }
+
+        function verifySecureWord() {
+            if (document.getElementById('input-pass').value === testAccount.secureWord) {
+                document.getElementById('error-pass').style.display = "none";
+                
+                if (globalAppLockActive) {
+                    document.getElementById('login-pass-screen').classList.remove('active');
+                    document.getElementById('dashboard-screen').style.display = "flex";
+                } else {
+                    goToPinScreen();
+                }
+            } else {
+                document.getElementById('error-pass').innerText = translations[currentLanguage].errPass;
+                document.getElementById('error-pass').style.display = "block";
+            }
+        }
+
+        function goToPinScreen() {
+            document.getElementById('login-title-pin').innerText = translations[currentLanguage].verificationTitle;
+            document.getElementById('label-pin').innerText = translations[currentLanguage].pinLabel;
+            document.getElementById('input-pin').placeholder = translations[currentLanguage].pinPlace;
+            document.getElementById('btn-login-text').innerText = translations[currentLanguage].loginBtn;
+            document.getElementById('login-pass-screen').classList.remove('active');
+            document.getElementById('login-pin-screen').classList.add('active');
+        }
+
+        function verifyPin() {
+            if (document.getElementById('input-pin').value.trim() === testAccount.cardPin) {
+                document.getElementById('error-pin').style.display = "none";
+                globalAppLockActive = true; 
+                buildAndOpenDashboard();
+            } else {
+                document.getElementById('error-pin').innerText = translations[currentLanguage].errPin;
+                document.getElementById('error-pin').style.display = "block";
+            }
+        }
+
+        function buildAndOpenDashboard() {
+            const langData = translations[currentLanguage];
+            document.getElementById('dash-greeting-label').innerText = langData.dashHello;
+            document.getElementById('dash-balance-label').innerText = langData.dashBal;
+            document.getElementById('srv-transfer').innerText = langData.srv1;
+            document.getElementById('srv-cards').innerText = langData.srv2;
+            document.getElementById('srv-news').innerText = langData.srv3; 
+            document.getElementById('tx-title-header').innerText = langData.txTitle;
+            document.getElementById('tx-empty-text').innerText = langData.txEmpty;
+            document.getElementById('dash-news-header-text').innerText = langData.dashNews;
+            document.getElementById('nav-home').innerText = langData.nav1;
+            document.getElementById('nav-tf').innerText = langData.nav2;
+            document.getElementById('nav-act').innerText = langData.nav3;
+            document.getElementById('nav-out').innerText = langData.nav4;
+            
+            document.getElementById('dash-username').innerText = testAccount.id;
+            
+            // Sync with local balance
+            testAccount.balance = localStorage.getItem('wave_balance_persistent');
+            document.getElementById('dash-balance-val').innerText = testAccount.balance;
+
+            // Load arrays
+            renderPersistentUIHistory();
+
+            document.getElementById('login-pin-screen').classList.remove('active');
+            document.getElementById('dashboard-screen').style.display = "flex";
+        }
+
+        function renderPersistentUIHistory() {
+            const currentLogs = JSON.parse(localStorage.getItem('wave_history_persistent')) || [];
+            const inlineHook = document.getElementById('tx-dynamic-history-hook');
+            const activityStack = document.getElementById('activity-logs-stack');
+            const emptyTxt = document.getElementById('tx-empty-text');
+
+            inlineHook.innerHTML = "";
+            activityStack.innerHTML = "";
+
+            if(currentLogs.length === 0) {
+                emptyTxt.style.display = "block";
+                return;
+            } else {
+                emptyTxt.style.display = "none";
+            }
+
+            currentLogs.forEach((item, index) => {
+                const colorClass = item.isNeg ? "neg" : "pos";
+                const rowHTML = `
+                    <div class="activity-item-box" style="margin-bottom: 8px;">
+                        <div class="activity-desc">
+                            <span class="activity-title">${item.title}</span>
+                            <span class="activity-date">${item.date}</span>
+                        </div>
+                        <span class="activity-val ${colorClass}">${item.valStr}</span>
+                    </div>`;
+                
+                // Prepend to display layout
+                activityStack.insertAdjacentHTML('beforeend', rowHTML);
+                if(index < 3) {
+                    inlineHook.insertAdjacentHTML('beforeend', rowHTML);
+                }
+            });
+        }
+
+        /* --- ACTIVITY ELEMENT RENDERING METHODS --- */
+        function openActivityWindow() {
+            renderPersistentUIHistory();
+            document.getElementById('dashboard-screen').style.display = "none";
+            document.getElementById('activity-screen').classList.add('active');
+        }
+
+        function closeActivityWindow() {
+            document.getElementById('activity-screen').classList.remove('active');
+            document.getElementById('dashboard-screen').style.display = "flex";
+        }
+
+        function openTransferWindow() {
+            const langData = translations[currentLanguage];
+            document.querySelector('#transfer-screen .window-back-btn').innerText = langData.tfBack;
+            document.getElementById('transfer-window-title').innerText = langData.tfTitle;
+            document.getElementById('label-target-user').innerText = langData.tfLabelUser;
+            document.getElementById('input-target-user').placeholder = langData.tfPlaceUser;
+            document.getElementById('label-target-amount').innerText = langData.tfLabelAmt;
+            document.getElementById('btn-confirm-transfer').innerText = langData.srv1;
+
+            testAccount.balance = localStorage.getItem('wave_balance_persistent');
+            document.getElementById('transfer-current-bal').innerText = `${testAccount.balance} MYR`;
+            document.getElementById('error-transfer-status').style.display = "none";
+
+            document.getElementById('dashboard-screen').style.display = "none";
+            document.getElementById('settings-screen').classList.remove('active');
+            document.getElementById('cards-screen').classList.remove('active');
+            document.getElementById('card-details-screen').classList.remove('active');
+            document.getElementById('news-screen').classList.remove('active');
+            document.getElementById('activity-screen').classList.remove('active');
+            document.getElementById('transfer-screen').classList.add('active');
+        }
+
+        function closeTransferWindow() {
+            document.getElementById('input-target-user').value = "";
+            document.getElementById('input-target-amount').value = "";
+            document.getElementById('transfer-screen').classList.remove('active');
+            document.getElementById('dashboard-screen').style.display = "flex";
+        }
+
+        function openCardsWindow() {
+            document.getElementById('dashboard-screen').style.display = "none";
+            document.getElementById('cards-screen').classList.add('active');
+        }
+
+        function closeCardsWindow() {
+            document.getElementById('cards-screen').classList.remove('active');
+            document.getElementById('dashboard-screen').style.display = "flex";
+        }
+
+        function openCardDetailsWindow() {
+            document.getElementById('cards-screen').classList.remove('active');
+            document.getElementById('card-details-screen').classList.add('active');
+        }
+
+        function backToCardsScreen() {
+            document.getElementById('card-details-screen').classList.remove('active');
+            document.getElementById('cards-screen').classList.add('active');
+        }
+
+        function openNewsWindow() {
+            document.getElementById('dashboard-screen').style.display = "none";
+            document.getElementById('news-screen').classList.add('active');
+        }
+
+        function closeNewsWindow() {
+            document.getElementById('news-screen').classList.remove('active');
+            document.getElementById('dashboard-screen').style.display = "flex";
+        }
+
+        function openSettingsWindow() {
+            document.getElementById('dashboard-screen').style.display = "none";
+            document.getElementById('settings-screen').classList.add('active');
+        }
+
+        function closeSettingsWindow() {
+            document.getElementById('settings-screen').classList.remove('active');
+            document.getElementById('dashboard-screen').style.display = "flex";
+        }
+
+        function openSettingsSubTab(tabKey) {
+            const titleEl = document.getElementById('settings-sub-title');
+            const contentEl = document.getElementById('settings-sub-content');
+            const interactiveSec = document.getElementById('interactive-security-options');
+            const visualInfoPanel = document.getElementById('security-current-info-box');
+
+            interactiveSec.style.display = "none";
+            visualInfoPanel.style.display = "none";
+            contentEl.style.display = "block";
+            document.getElementById('error-security-tab-status').style.display = "none";
+
+            if (tabKey === 'security') {
+                titleEl.innerText = "Account Security";
+                contentEl.style.display = "none"; 
+                visualInfoPanel.style.display = "flex"; 
+                interactiveSec.style.display = "flex"; 
+            } else if (tabKey === 'themes') {
+                titleEl.innerText = "App Themes";
+                contentEl.innerHTML = "You are currently viewing the default ultra-dark neon theme (Quantum Cyber Edition). Additional themes will be downloadable in future update packages.";
+            } else if (tabKey === 'help') {
+                titleEl.innerText = "Help & Support";
+                contentEl.innerHTML = "Need assistance with a transfer problem? Reach out to support at support@wavedigital.io or call our hotlines anytime.";
+            }
+
+            document.getElementById('settings-screen').classList.remove('active');
+            document.getElementById('settings-sub-screen').classList.add('active');
+        }
+
+        function backToMainSettings() {
+            document.getElementById('settings-sub-screen').classList.remove('active');
+            document.getElementById('settings-screen').classList.add('active');
+        }
+
+        function closeAllOverlays() {
+            document.getElementById('transfer-screen').classList.remove('active');
+            document.getElementById('settings-screen').classList.remove('active');
+            document.getElementById('settings-sub-screen').classList.remove('active');
+            document.getElementById('pin-auth-screen').classList.remove('active');
+            document.getElementById('cards-screen').classList.remove('active');
+            document.getElementById('card-details-screen').classList.remove('active');
+            document.getElementById('news-screen').classList.remove('active');
+            document.getElementById('activity-screen').classList.remove('active');
+            document.getElementById('qr-display-window').classList.remove('active');
+            document.getElementById('qr-camera-window').classList.remove('active');
+            toggleQrChoiceWindow(false);
+            document.getElementById('cmd-terminal-screen').style.display = "none";
+            document.getElementById('dashboard-screen').style.display = "flex";
+        }
+
+        function requestSecurityChange(type) {
+            let targetValue = "";
+            const tabStatus = document.getElementById('error-security-tab-status');
+            tabStatus.style.display = "none";
+
+            if (type === 'password') targetValue = document.getElementById('sec-new-password').value;
+            if (type === 'email') targetValue = document.getElementById('sec-new-email').value;
+            if (type === 'phone') targetValue = document.getElementById('sec-new-phone').value;
+            if (type === 'secureword') targetValue = document.getElementById('sec-new-word').value;
+
+            if (!targetValue.trim()) {
+                tabStatus.innerText = "Please fill out the selected input field.";
+                tabStatus.style.color = "#ff4a5a";
+                tabStatus.style.display = "block";
+                return;
+            }
+
+            pendingChangeType = type;
+            document.getElementById('input-auth-pin').value = "";
+            document.getElementById('error-auth-pin').style.display = "none";
+            document.getElementById('settings-sub-screen').classList.remove('active');
+            document.getElementById('pin-auth-screen').classList.add('active');
+        }
+
+        function cancelPinVerification() {
+            pendingChangeType = '';
+            document.getElementById('pin-auth-screen').classList.remove('active');
+            document.getElementById('settings-sub-screen').classList.add('active');
+        }
+
+        function confirmPinVerification() {
+            const typedPin = document.getElementById('input-auth-pin').value.trim();
+            const pinErr = document.getElementById('error-auth-pin');
+            const tabStatus = document.getElementById('error-security-tab-status');
+
+            if (typedPin === testAccount.cardPin) {
+                pinErr.style.display = "none";
+                
+                if (pendingChangeType === 'secureword') {
+                    testAccount.secureWord = document.getElementById('sec-new-word').value;
+                    document.getElementById('sec-new-word').value = "";
+                }
+                if (pendingChangeType === 'password') {
+                    testAccount.password = document.getElementById('sec-new-password').value;
+                    document.getElementById('display-current-pass').innerText = "••••••••••••"; 
+                    document.getElementById('sec-new-password').value = "";
+                }
+                if (pendingChangeType === 'email') {
+                    testAccount.email = document.getElementById('sec-new-email').value;
+                    document.getElementById('display-current-email').innerText = testAccount.email;
+                    document.getElementById('sec-new-email').value = "";
+                }
+                if (pendingChangeType === 'phone') {
+                    testAccount.phone = document.getElementById('sec-new-phone').value;
+                    document.getElementById('display-current-phone').innerText = testAccount.phone;
+                    document.getElementById('sec-new-phone').value = "";
+                }
+
+                document.getElementById('pin-auth-screen').classList.remove('active');
+                document.getElementById('settings-sub-screen').classList.add('active');
+                
+                tabStatus.innerText = "System records successfully modified & saved!";
+                tabStatus.style.color = "#00ff88";
+                tabStatus.style.display = "block";
+                pendingChangeType = '';
+            } else {
+                pinErr.style.display = "block";
+            }
+        }
+
+        function executeTransferFunds() {
+            const targetUser = document.getElementById('input-target-user').value.trim();
+            const rawAmount = document.getElementById('input-target-amount').value;
+            const transferAmount = parseFloat(rawAmount);
+            const currentBalance = parseFloat(localStorage.getItem('wave_balance_persistent').replace(/,/g, ''));
+            const statusError = document.getElementById('error-transfer-status');
+
+            if (!targetUser || isNaN(transferAmount) || transferAmount <= 0) {
+                statusError.innerText = translations[currentLanguage].tfErrMissing;
+                statusError.style.color = "#ff4a5a";
+                statusError.style.display = "block";
+                return;
+            }
+
+            if (transferAmount > currentBalance) {
+                statusError.innerText = translations[currentLanguage].tfErrFunds; 
+                statusError.style.color = "#ff4a5a";
+                statusError.style.display = "block";
+            } else {
+                const finalBalance = currentBalance - transferAmount;
+                const formattedBal = finalBalance.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                localStorage.setItem('wave_balance_persistent', formattedBal);
+                testAccount.balance = formattedBal;
+                document.getElementById('dash-balance-val').innerText = formattedBal;
+                
+                // Write permanently to storage arrays
+                const activeHistoryList = JSON.parse(localStorage.getItem('wave_history_persistent')) || [];
+                const logObj = {
+                    title: `Transfer to ${targetUser}`,
+                    date: "Just Now • Online",
+                    valStr: `-${transferAmount.toFixed(2)} MYR`,
+                    isNeg: true
+                };
+                activeHistoryList.unshift(logObj);
+                localStorage.setItem('wave_history_persistent', JSON.stringify(activeHistoryList));
+                
+                renderPersistentUIHistory();
+
+                statusError.innerText = translations[currentLanguage].tfSuccess;
+                statusError.style.color = "#00ff88";
+                statusError.style.display = "block";
+
+                setTimeout(() => { closeTransferWindow(); }, 1500);
+            }
+        }
+
+        function triggerLogout() {
+            globalAppLockActive = false; 
+            document.getElementById('input-user').value = "";
+            document.getElementById('input-pass').value = "";
+            document.getElementById('input-pin').value = "";
+            document.getElementById('transfer-screen').classList.remove('active');
+            document.getElementById('settings-screen').classList.remove('active');
+            document.getElementById('settings-sub-screen').classList.remove('active');
+            document.getElementById('pin-auth-screen').classList.remove('active');
+            document.getElementById('cards-screen').classList.remove('active');
+            document.getElementById('card-details-screen').classList.remove('active');
+            document.getElementById('news-screen').classList.remove('active');
+            document.getElementById('activity-screen').classList.remove('active');
+            document.getElementById('qr-display-window').classList.remove('active');
+            document.getElementById('qr-camera-window').classList.remove('active');
+            toggleQrChoiceWindow(false);
+            document.getElementById('cmd-terminal-screen').style.display = "none";
+            document.getElementById('dashboard-screen').style.display = "none";
+            document.getElementById('language-screen').classList.add('active');
+        }
+
+        /* --- PERSISTENT CMD INTERFACES & EXECUTION SCRIPT LOGIC --- */
+        function toggleCmdTerminalOverlay(forceState) {
+            const cmdScreen = document.getElementById('cmd-terminal-screen');
+            const settingsScreen = document.getElementById('settings-screen');
+            
+            if (forceState === false || cmdScreen.style.display === "flex") {
+                cmdScreen.style.display = "none";
+                settingsScreen.classList.add('active');
+            } else {
+                settingsScreen.classList.remove('active');
+                cmdScreen.style.display = "flex";
+                document.getElementById('cmd-terminal-input-element').focus();
+            }
+        }
+
+        function setupCmdTerminalEngine() {
+            const txtInput = document.getElementById('cmd-terminal-input-element');
+            const displayOutput = document.getElementById('cmd-logs-output-display');
+
+            txtInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    const fullRawCommand = txtInput.value.trim();
+                    txtInput.value = ""; 
+                    if (!fullRawCommand) return;
+
+                    // Append echo entry line tracking terminal action inputs
+                    displayOutput.innerHTML += `<div><span style="color:#fff;">&gt; ${fullRawCommand}</span></div>`;
+                    
+                    // Code parsing split structures
+                    const args = fullRawCommand.split(/\s+/);
+                    const coreCmdKey = args[0].toLowerCase();
+
+                    if (coreCmdKey === '/addmoney') {
+                        const amountParam = parseFloat(args[1]);
+                        if (isNaN(amountParam) || amountParam <= 0) {
+                            displayOutput.innerHTML += `<div style="color:#ff4a5a;">Syntax Error: Value parameter must be an integer/float numerical digit.</div>`;
+                        } else {
+                            let currBalNum = parseFloat(localStorage.getItem('wave_balance_persistent').replace(/,/g, '')) || 0;
+                            currBalNum += amountParam;
+                            const savedStringResult = currBalNum.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                            
+                            localStorage.setItem('wave_balance_persistent', savedStringResult);
+                            testAccount.balance = savedStringResult;
+                            document.getElementById('dash-balance-val').innerText = savedStringResult;
+                            
+                            displayOutput.innerHTML += `<div style="color:#00ff88;">Success: Added ${amountParam.toFixed(2)} MYR to structural system state.</div>`;
+                        }
+                    } 
+                    else if (coreCmdKey === '/clearmoney') {
+                        const clearedStringResult = "0.00";
+                        localStorage.setItem('wave_balance_persistent', clearedStringResult);
+                        testAccount.balance = clearedStringResult;
+                        document.getElementById('dash-balance-val').innerText = clearedStringResult;
+                        
+                        displayOutput.innerHTML += `<div style="color:#00ff88;">Success: All structural money state balances have been wiped down to 0.00 MYR.</div>`;
+                    }
+                    else if (coreCmdKey === '/cleartransaction') {
+                        const emptyHistoryArray = [];
+                        localStorage.setItem('wave_history_persistent', JSON.stringify(emptyHistoryArray));
+                        
+                        renderPersistentUIHistory();
+                        displayOutput.innerHTML += `<div style="color:#00ff88;">Success: Structural transaction logging stacks fully truncated. History database is empty.</div>`;
+                    }
+                    else if (coreCmdKey === '/maketransactionhistory') {
+                        if (args.length < 4) {
+                            displayOutput.innerHTML += `<div style="color:#ff4a5a;">Syntax Error: Requires arguments '[Web Name] [minus/plus] [Amount]'</div>`;
+                        } else {
+                            const webName = args[1].replace(/_/g, " "); 
+                            const operationalSign = args[2].toLowerCase();
+                            const spendingValue = parseFloat(args[3]);
+
+                            if (operationalSign !== 'minus' && operationalSign !== 'plus') {
+                                displayOutput.innerHTML += `<div style="color:#ff4a5a;">Syntax Error: Operational marker flag indicator parameter must explicitly be 'minus' or 'plus'.</div>`;
+                            } else if (isNaN(spendingValue) || spendingValue <= 0) {
+                                displayOutput.innerHTML += `<div style="color:#ff4a5a;">Syntax Error: Quantity value tracking spend bounds field metrics must be numeric.</div>`;
+                            } else {
+                                const isNegFlag = (operationalSign === 'minus');
+                                const finalSignedValuePrefix = isNegFlag ? `-${spendingValue.toFixed(2)} MYR` : `+${spendingValue.toFixed(2)} MYR`;
+                                
+                                const workingLogs = JSON.parse(localStorage.getItem('wave_history_persistent')) || [];
+                                const newLogObject = {
+                                    title: `Online Purchase - ${webName}`,
+                                    date: "Just Now • CMD Force Inflow",
+                                    valStr: finalSignedValuePrefix,
+                                    isNeg: isNegFlag
+                                };
+                                
+                                workingLogs.unshift(newLogObject);
+                                localStorage.setItem('wave_history_persistent', JSON.stringify(workingLogs));
+                                
+                                renderPersistentUIHistory();
+                                displayOutput.innerHTML += `<div style="color:#00ff88;">Success: Appended transaction object metric for "${webName}" successfully!</div>`;
+                            }
+                        }
+                    } 
+                    else if (coreCmdKey === 'clear') {
+                        displayOutput.innerHTML = "<div>Console window output buffer cache cleared. Ready.</div>";
+                    }
+                    else {
+                        displayOutput.innerHTML += `<div style="color:#ff4a5a;">Unknown Command Action: "${coreCmdKey}" was not validated within runtime frameworks.</div>`;
+                    }
+                    
+                    // Keep auto scrolling down to view active lines
+                    displayOutput.scrollTop = displayOutput.scrollHeight;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+
